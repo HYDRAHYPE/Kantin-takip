@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123c32">
+<title>Kantin Takip</title>
+<style>
+:root{--green:#123c32;--green2:#1d6b52;--bg:#f3f6f4;--card:#fff;--text:#17231e;--muted:#718078;--line:#e3eae5;--red:#b43b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);padding-bottom:28px}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.date{font-size:12px;opacity:.8;margin-top:4px}
+main{max-width:760px;margin:auto;padding:0 14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-14px}
+.stat{background:var(--card);border-radius:16px;padding:15px;box-shadow:0 4px 16px #102b1c0d}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;margin-top:5px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}.sectionhead h2{font-size:17px;margin:0}.sub{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--green2);color:white}.soft{background:#e7f1eb;color:var(--green)}.danger{background:#faeaea;color:var(--red)}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product{position:relative;background:white;border:1px solid var(--line);border-radius:16px;padding:14px;min-height:142px;display:flex;flex-direction:column;justify-content:space-between}
+.pname{font-weight:750;font-size:16px;padding-right:25px;overflow-wrap:anywhere}.price{font-size:13px;color:var(--muted);margin-top:5px}.profit{font-size:12px;color:var(--green2);font-weight:700;margin-top:3px}
+.more{position:absolute;right:9px;top:7px;border:0;background:transparent;font-size:23px;color:#64736a;cursor:pointer;width:34px;height:34px;border-radius:9px}
+.sell{width:100%;margin-top:13px;background:#e8f3ec;color:var(--green);padding:12px 8px}.sell:active{transform:scale(.98)}
+.empty{background:white;border:1px dashed #cbd8cf;padding:26px 16px;border-radius:16px;text-align:center;color:var(--muted);grid-column:1/-1;font-size:14px}
+.bottom{margin-top:22px;display:grid;gap:9px}.close{background:var(--green);color:white;padding:15px;font-size:15px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:18px}.panel h3{margin:0 0 12px;font-size:16px}
+.rowline{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.rowline:last-child{border:0}.muted{color:var(--muted)}
+.modalback{position:fixed;inset:0;background:#10201880;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modalback.show{display:flex}
+.modal{width:min(100%,480px);background:white;border-radius:20px;padding:20px;max-height:90vh;overflow:auto}.modal h3{margin:0 0 15px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:12px 0 5px}input{width:100%;border:1px solid #d8e2db;border-radius:11px;padding:12px;font:inherit;font-size:16px;background:#fbfdfb;color:var(--text)}
+.actions{display:flex;gap:8px;margin-top:17px}.actions button{flex:1}
+.menu{position:absolute;right:9px;top:39px;background:white;border:1px solid var(--line);box-shadow:0 8px 25px #0002;border-radius:12px;z-index:2;overflow:hidden;min-width:125px}.menu button{display:block;width:100%;text-align:left;background:white;border:0;padding:11px 14px;font-size:13px}
+#history{margin-top:10px}.hidden{display:none!important}
+@media(min-width:560px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.modalback{align-items:center}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🧾 Kantin Takip</div><div class="date" id="today"></div></div><button class="btn soft" id="addBtn">+ Ürün ekle</button></div></header>
+<main>
+ <section class="stats">
+  <div class="stat"><small>Bugünkü ciro</small><strong id="revenue">₺0,00</strong></div>
+  <div class="stat"><small>Bugünkü kâr</small><strong id="profit">₺0,00</strong></div>
+  <div class="stat"><small>Satılan ürün</small><strong id="units">0</strong></div>
+  <div class="stat"><small>Satış işlemi</small><strong id="transactions">0</strong></div>
+ </section>
+ <div class="sectionhead"><div><h2>Ürünler</h2><div class="sub">Satmak için ürünün butonuna dokun</div></div><span class="sub" id="productCount">0 ürün</span></div>
+ <section class="products" id="products"></section>
+ <div class="bottom"><button class="btn close" id="closeDay">Gün sonu raporu</button><button class="btn soft" id="historyBtn">Geçmiş günler</button></div>
+ <section class="panel hidden" id="history"><h3>Geçmiş günler</h3><div id="historyList" class="muted">Henüz kapatılmış gün yok.</div></section>
+</main>
+<div class="modalback" id="modalback"><div class="modal" role="dialog" aria-modal="true"><h3 id="modalTitle">Ürün ekle</h3><form id="productForm">
+ <label>Ürün adı</label><input id="pname" maxlength="50" placeholder="Örn. Su" required>
+ <label>Alış fiyatı (₺)</label><input id="buy" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required>
+ <label>Satış fiyatı (₺)</label><input id="sellprice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" required>
+ <div class="actions"><button type="button" class="btn soft" id="cancel">Vazgeç</button><button class="btn primary" type="submit">Kaydet</button></div>
+ </form></div></div>
+<div class="modalback" id="reportback"><div class="modal"><h3>Gün sonu raporu</h3><div id="reportContent"></div><div class="actions"><button class="btn soft" id="reportCancel">Kapat</button><button class="btn primary" id="confirmClose">Günü kapat</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(n||0);
+const today=()=>{let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const dateText=s=>new Date(s+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+let data;try{data=JSON.parse(localStorage.getItem('kantinTakipData'))||{products:[],sales:[],history:[]}}catch(e){data={products:[],sales:[],history:[]}}
+function save(){localStorage.setItem('kantinTakipData',JSON.stringify(data))}
+function daySales(){return data.sales.filter(s=>s.day===today())}
+function totals(sales){return sales.reduce((a,s)=>({revenue:a.revenue+s.price*s.qty,profit:a.profit+(s.price-s.buy)*s.qty,units:a.units+s.qty}),{revenue:0,profit:0,units:0})}
+function render(){
+ $('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ let sales=daySales(),t=totals(sales);
+ $('revenue').textContent=money(t.revenue);$('profit').textContent=money(t.profit);$('units').textContent=t.units;$('transactions').textContent=sales.length;$('productCount').textContent=data.products.length+' ürün';
+ $('products').innerHTML='';
+ if(!data.products.length){$('products').innerHTML='<div class="empty">Henüz ürün eklemedin.<br>Başlamak için “+ Ürün ekle” butonuna dokun.</div>';return}
+ data.products.forEach(p=>{
+  let sold=sales.filter(s=>s.pid===p.id).reduce((n,s)=>n+s.qty,0);
+  let el=document.createElement('article');el.className='product';
+  el.innerHTML=`<div><div class="pname"></div><button class="more" aria-label="Ürün seçenekleri">⋮</button><div class="price"></div><div class="profit"></div><div class="sub sold"></div></div><button class="btn sell">+ 1 SATILDI</button>`;
+  el.querySelector('.pname').textContent=p.name;el.querySelector('.price').textContent='Satış: '+money(p.sell);el.querySelector('.profit').textContent='Birim kâr: '+money(p.sell-p.buy);el.querySelector('.sold').textContent='Bugün satılan: '+sold;
+  el.querySelector('.sell').onclick=()=>{data.sales.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),pid:p.id,name:p.name,buy:p.buy,price:p.sell,qty:1,day:today()});save();render();};
+  el.querySelector('.more').onclick=e=>{document.querySelectorAll('.menu').forEach(x=>x.remove());let m=document.createElement('div');m.className='menu';[['Düzenle',()=>openProduct(p)],['Sil',()=>deleteProduct(p)]].forEach(([txt,fn])=>{let b=document.createElement('button');b.textContent=txt;b.onclick=()=>{m.remove();fn()};m.append(b)});el.append(m);};
+  $('products').append(el);
+ });
+}
+let editing=null;
+function openProduct(p=null){editing=p?.id||null;$('modalTitle').textContent=p?'Ürünü düzenle':'Ürün ekle';$('pname').value=p?.name||'';$('buy').value=p?.buy??'';$('sellprice').value=p?.sell??'';$('modalback').classList.add('show');$('pname').focus()}
+function closeProduct(){$('modalback').classList.remove('show')}
+$('addBtn').onclick=()=>openProduct();$('cancel').onclick=closeProduct;
+$('productForm').onsubmit=e=>{e.preventDefault();let name=$('pname').value.trim(),buy=Number($('buy').value),sell=Number($('sellprice').value);if(!name||buy<0||sell<0||!Number.isFinite(buy)||!Number.isFinite(sell))return;let p=data.products.find(x=>x.id===editing);if(p){p.name=name;p.buy=buy;p.sell=sell}else data.products.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,buy,sell});save();closeProduct();render()};
+function deleteProduct(p){if(confirm('"'+p.name+'" ürününü listeden silmek istiyor musun? Eski satış raporları korunur.')){data.products=data.products.filter(x=>x.id!==p.id);save();render()}}
+$('closeDay').onclick=()=>{let sales=daySales();if(!sales.length){alert('Bugün henüz satış kaydı yok.');return}let t=totals(sales),by={};sales.forEach(s=>{by[s.name]=(by[s.name]||0)+s.qty});$('reportContent').innerHTML='';let lines=[['Tarih',dateText(today())],['Satılan toplam adet',t.units],['Toplam ciro',money(t.revenue)],['Toplam kâr',money(t.profit)]];lines.forEach(([a,b])=>{let d=document.createElement('div');d.className='rowline';let x=document.createElement('b');x.textContent=a;let y=document.createElement('span');y.textContent=b;d.append(x,y);$('reportContent').append(d)});let h=document.createElement('p');h.innerHTML='<b>Ürünlere göre satış</b>';h.style.marginTop='15px';$('reportContent').append(h);Object.entries(by).forEach(([name,q])=>{let d=document.createElement('div');d.className='rowline';d.textContent=name+' — '+q+' adet';$('reportContent').append(d)});$('reportback').classList.add('show')};
+$('reportCancel').onclick=()=>$('reportback').classList.remove('show');
+$('confirmClose').onclick=()=>{let sales=daySales(),t=totals(sales);if(!sales.length)return;data.history.unshift({day:today(),sales:JSON.parse(JSON.stringify(sales)),...t});data.sales=data.sales.filter(s=>s.day!==today());save();$('reportback').classList.remove('show');render();alert('Gün kapatıldı. Rapor geçmiş günlere kaydedildi.')};
+$('historyBtn').onclick=()=>{let box=$('history');box.classList.toggle('hidden');$('historyList').innerHTML='';if(!data.history.length){$('historyList').textContent='Henüz kapatılmış gün yok.';return}data.history.forEach(h=>{let d=document.createElement('div');d.className='rowline';let a=document.createElement('div');a.innerHTML='<b>'+dateText(h.day)+'</b><div class="muted">'+h.units+' adet ürün satıldı</div>';let b=document.createElement('div');b.style.textAlign='right';b.innerHTML='<b>'+money(h.profit)+'</b><div class="muted">Ciro '+money(h.revenue)+'</div>';d.append(a,b);$('historyList').append(d)})};
+document.addEventListener('click',e=>{if(!e.target.closest('.more')&&!e.target.closest('.menu'))document.querySelectorAll('.menu').forEach(x=>x.remove())});
+render();
+</script>
+</body></html>
